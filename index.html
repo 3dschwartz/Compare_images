@@ -17,6 +17,8 @@
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
+  @supports (height: 100dvh) { body { height: 100dvh; } }   /* mobile: ignore browser toolbars */
+  .sr { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
   body {
     background: var(--bg);
     color: var(--text);
@@ -154,9 +156,8 @@
 
 <header>
   <h1>Image Compare</h1>
-  <label class="btn">Upload
-    <input id="file" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple hidden>
-  </label>
+  <button id="upload" type="button">Upload</button>
+  <input id="file" class="sr" type="file" accept="image/*" multiple tabindex="-1" aria-hidden="true">
   <button id="clear" type="button">Clear all</button>
   <button id="overview" type="button" aria-pressed="false" disabled>Show all</button>
   <span class="sep"></span>
@@ -179,7 +180,7 @@
     </div>
     <div id="grid" hidden></div>
     <div id="empty">
-      <strong>Drop at least two images here</strong>
+      <strong>Drop at least two images here or tap Upload</strong>
       <span>JPG, PNG or WebP with a similar aspect ratio</span>
       <span>The largest image sets the display size. The first image in the list is on top.</span>
     </div>
@@ -194,7 +195,6 @@
 (() => {
   'use strict';
 
-  const ALLOWED = ['image/jpeg', 'image/png', 'image/webp'];
   const ALLOWED_EXT = /\.(jpe?g|png|webp)$/i;
   const MAX_ZOOM = 32;                           // screen pixels per image pixel
   const PIXEL_ZOOM = 3;                          // from here on, draw without smoothing
@@ -217,13 +217,15 @@
 
   /* ---------- Loading ---------- */
 
-  const isAllowed = (f) => ALLOWED.includes(f.type) || ALLOWED_EXT.test(f.name);
+  // Mobile browsers sometimes report no MIME type or no file extension,
+  // so anything that looks like an image is tried; undecodable files are skipped.
+  const isAllowed = (f) => (f.type ? f.type.startsWith('image/') : true) || ALLOWED_EXT.test(f.name);
 
   function loadImage(file) {
     return new Promise((resolve, reject) => {
       const url = URL.createObjectURL(file);
       const img = new Image();
-      img.onload = () => resolve({
+      img.onload = () => !img.naturalWidth ? (URL.revokeObjectURL(url), reject(new Error(file.name))) : resolve({
         id: nextId++, name: file.name, url,
         w: img.naturalWidth, h: img.naturalHeight, active: true, alpha: 0, el: null
       });
@@ -678,6 +680,7 @@
 
   /* ---------- Files ---------- */
 
+  $('upload').addEventListener('click', () => $('file').click());
   $('file').addEventListener('change', (e) => { addFiles(e.target.files); e.target.value = ''; });
 
   let dragDepth = 0;
