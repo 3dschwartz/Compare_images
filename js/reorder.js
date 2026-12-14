@@ -1,5 +1,5 @@
 // Reorder the stack by dragging rows of the file list.
-// Only the number and the file name act as handles, so sliders and buttons keep working.
+// Only the thumbnail and the file name act as handles, so sliders and buttons keep working.
 import { dom } from './dom.js';
 import { moveItem } from './items.js';
 
@@ -11,7 +11,7 @@ const clearMarks = () => rowsOf().forEach((r) => r.classList.remove('ins-before'
 const resetDraggable = () => rowsOf().forEach((r) => { r.draggable = false; });
 
 names.addEventListener('pointerdown', (e) => {
-  const grip = e.target.closest('.num, .lbl');
+  const grip = e.target.closest('.thumb, .lbl');
   if (!grip) return;
   e.stopPropagation();                      // don't pan the stage
   grip.closest('.row').draggable = true;

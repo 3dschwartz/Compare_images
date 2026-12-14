@@ -83,8 +83,13 @@ main { flex: 1; min-height: 0; display: flex; position: relative; }
   width: max-content; max-width: calc(100% - 28px);
 }
 #names .row { position: relative; display: flex; align-items: center; gap: 8px; color: var(--text); }
-#names .num { min-width: 1.2em; text-align: right; }
-#names .num, #names .lbl { pointer-events: auto; cursor: grab; touch-action: none; }
+#names .thumb {
+  height: 28px; width: auto; max-width: 64px; flex: none;
+  object-fit: contain; border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.45);
+}
+#names.collapsed .lbl { display: none; }
+#names .thumb, #names .lbl { pointer-events: auto; cursor: grab; touch-action: none; }
 #names .lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #names .row.ins-before::before, #names .row.ins-after::after {
   content: ""; position: absolute; left: 0; right: 0; height: 2px;
@@ -105,7 +110,7 @@ main { flex: 1; min-height: 0; display: flex; position: relative; }
 #names .eye:hover, #names .trash:hover { color: var(--text); }
 #names .alpha { pointer-events: auto; width: 80px; height: 14px; margin: 0; accent-color: var(--accent); }
 
-#overview[aria-pressed="true"] { background: #fff; color: var(--stagebg); border-color: #fff; }
+#overview[aria-pressed="true"], #namesToggle[aria-pressed="true"] { background: #fff; color: var(--stagebg); border-color: #fff; }
 
 /* Overview: all images side by side */
 #grid {

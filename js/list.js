@@ -1,5 +1,5 @@
 // The file list (top left): number, eye, transparency slider, trash, name.
-import { dom } from './dom.js';
+import { $, dom } from './dom.js';
 import { state, on, emit } from './state.js';
 import { toggleItem, removeItem } from './items.js';
 import { EYE_SVG, TRASH_SVG } from './icons.js';
@@ -18,9 +18,10 @@ function makeRow(it, i) {
   const row = document.createElement('div');
   row.className = 'row';
 
-  const num = document.createElement('span');
-  num.className = 'num';
-  num.textContent = String(i + 1);
+  const thumb = document.createElement('img');
+  thumb.className = 'thumb';
+  thumb.src = it.url; thumb.alt = it.name; thumb.draggable = false;
+  thumb.title = `${i + 1}. ${it.name}  (${it.w} × ${it.h} px)`;
 
   const slider = document.createElement('input');
   slider.type = 'range'; slider.className = 'alpha';
@@ -41,7 +42,7 @@ function makeRow(it, i) {
   label.textContent = `${it.name}  (${it.w} × ${it.h} px)`;
 
   row.append(
-    num,
+    thumb,
     iconButton('eye', EYE_SVG, 'Hide image', () => toggleItem(i)),
     slider,
     iconButton('trash', TRASH_SVG, 'Remove image', () => removeItem(i)),
@@ -65,6 +66,16 @@ function refresh() {
     eye.title = it.active ? 'Hide image' : 'Show image';
   });
 }
+
+// File names: collapsed by default, toggled with the "File names" button or N.
+let showNames = false;
+function applyNames() {
+  dom.names.classList.toggle('collapsed', !showNames);
+  $('namesToggle').setAttribute('aria-pressed', String(showNames));
+}
+export function toggleNames() { showNames = !showNames; applyNames(); }
+$('namesToggle').addEventListener('click', toggleNames);
+applyNames();
 
 on('rebuild', () => { build(); refresh(); });
 on('order', () => { build(); refresh(); });
